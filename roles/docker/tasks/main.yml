@@ -1,0 +1,67 @@
+---
+# 1. Installation des prérequis système
+- name: Installation des prérequis système
+  ansible.builtin.dnf:
+    name:
+      - yum-utils
+      - device-mapper-persistent-data
+      - lvm2
+    state: present
+
+
+# 2. Ajout du dépôt officiel Docker
+- name: Add Docker repository
+  ansible.builtin.yum_repository:
+    name: docker-ce-stable
+    description: Docker CE Stable Repository
+    baseurl: https://download.docker.com/linux/centos/$releasever/$basearch/stable
+    gpgcheck: true
+    enabled: true
+    gpgkey: https://download.docker.com/linux/centos/gpg
+
+# 3. Installation de Docker
+
+- name: Démarrage et activation de Docker
+  ansible.builtin.systemd:
+    name: docker
+    state: started
+    enabled: true
+   
+  
+
+
+# 4. Installation de Docker Compose
+- name: Installation de Docker Compose
+  ansible.builtin.get_url:
+    url: "https://github.com/docker/compose/releases/download/v{{ docker_compose_version }}/docker-compose-linux-x86_64"
+    dest: /usr/local/bin/docker-compose
+    mode: '0755'
+
+# 5. Ajout de l'utilisateur au groupe docker
+- name: Ajout de l'utilisateur au groupe docker
+  ansible.builtin.user:
+    name: "{{ docker_user }}"
+    groups: docker
+    append: yes
+  notify: reload user permissions
+
+# 6. Docker Bench Security
+- name: Docker Bench Security
+  ansible.builtin.command: >
+    docker run --rm --net host --pid host --userns host --cap-add audit_control
+    -v /etc:/etc:ro
+    -v /lib/systemd:/lib/systemd:ro
+    -v /usr/bin/containerd:/usr/bin/containerd:ro
+    -v /usr/bin/runc:/usr/bin/runc:ro
+    -v /usr/lib/systemd:/usr/lib/systemd:ro
+    -v /var/lib:/var/lib:ro
+    -v /var/run/docker.sock:/var/run/docker.sock:ro
+    --label docker_bench_security
+    docker/docker-bench-security
+  register: bench_result
+  ignore_errors: yes
+
+# 7. Afficher le résultat
+- name: Afficher le résultat Docker Bench Security
+  ansible.builtin.debug:
+    msg: "{{ bench_result.stdout }}"

@@ -19,3 +19,9 @@ id_rsa.pub
 # Divers
 .env
 *.log
+.vault_pass
+*.retry 
+.ansible/
+aws/dist/
+aws/
+aws/

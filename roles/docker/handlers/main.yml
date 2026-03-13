@@ -1,0 +1,16 @@
+---
+# Handler 1 — démarre le service Docker
+- name: start docker
+  ansible.builtin.service:
+    name: docker
+    state: started
+
+# Handler 2 — active le démarrage automatique au boot
+- name: enable docker
+  ansible.builtin.service:
+    name: docker
+    enabled: yes
+
+# Handler 3 — réinitialise la connexion SSH pour appliquer les nouveaux groupes
+- name: reload user permissions
+  ansible.builtin.meta: reset_connection

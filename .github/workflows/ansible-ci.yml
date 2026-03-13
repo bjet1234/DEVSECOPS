@@ -1,0 +1,18 @@
+stages:
+  - validate
+  - lint
+
+validate:ansible:
+  stage: validate
+  image: cytopia/ansible:latest            # image Docker contenant Ansible — à rechercher
+  script:
+    - ansible-playbook ansible/playbooks/deploy.yml --syntax-check
+  # ce stage tourne sur toutes les branches — pas de règle à ajouter
+
+lint:ansible:
+  stage: lint
+  image: cytopia/ansible:latest           # même image
+  script:
+    - ansible-lint ansible/playbooks/deploy.yml
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'           # condition : branche main uniquement — à
